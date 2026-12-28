@@ -49,6 +49,7 @@ class URL_Replace extends Task {
 		}
 
 		$errors       = $result['errors'];
+		$warnings     = $result['warnings'];
 		$replacements = $result['replacements'];
 
 		if ( $errors ) {
@@ -56,6 +57,7 @@ class URL_Replace extends Task {
 			return;
 		}
 
-		$this->output->task_result( $config->live_domain . ' → ' . $config->dev_url . ', ' . Output::count( $replacements, 'replacement', 'replacements' ) );
+		$this->output->task_result( $config->live_domain . ' → ' . $config->dev_url . ', ' . Output::count( $replacements, 'replacement', 'replacements' ), $warnings ? 'warning' : 'success' );
+		$this->output->block( $warnings );
 	}
 }

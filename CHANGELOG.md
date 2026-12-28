@@ -2,6 +2,13 @@
 
 This project adheres to [Semantic Versioning](http://semver.org/).
 
+### 1.7.1: 28/12/2026
+
+* Compatible with [WP-CLI 3](https://make.wordpress.org/cli/2026/12/01/wp-cli-v3-0-0-release-notes/). Composer can now install the plugin alongside it, and WP-CLI 2.8 and above is still supported
+* Live URLs inside objects stored by plugins are replaced on WP-CLI 3, which skips them by default
+* Anything the URL replacement has to skip, such as an object from a plugin that isn't installed locally, is now shown as a warning
+* Composer installs include `wp-cli/eval-command`, which the URL replacement has needed since 1.6.0. Without it, the sync failed with `'eval-file' is not a registered wp command`
+
 ### 1.7.0: 06/11/2026
 
 * New `DEV_UPLOADS_PROXY` setting. When it's `true`, the uploads folder isn't synced, and the local site redirects requests for uploads it doesn't have to the live site. Local files are still served from disk. See [Uploads Proxy](README.md#uploads-proxy) in the README

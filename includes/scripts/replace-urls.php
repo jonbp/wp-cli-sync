@@ -8,17 +8,28 @@
  *
  * Usage: wp eval-file replace-urls.php <dev-url> <live-url>...
  *
- * Prints a JSON object with the replacement count and any error lines.
+ * Prints a JSON object with the replacement count and any error and warning lines.
  *
  * @package WP_CLI_Sync
  */
+
+// WP-CLI 3 skips serialized objects other than stdClass, leaving the live URL
+// in any a plugin has stored. The data is from the user's own site, and
+// WordPress unserializes it in full anyway. WP-CLI 2 has no such hook.
+WP_CLI::add_hook(
+	'search_replace_unserialize_options',
+	function () {
+		return array( 'allowed_classes' => true );
+	}
+);
 
 ( function ( $urls ) {
 	$dev_url      = array_shift( $urls );
 	$replacements = 0;
 	$errors       = array();
+	$warnings     = array();
 
-	$run = function ( $command ) use ( &$errors ) {
+	$run = function ( $command ) use ( &$errors, &$warnings ) {
 		$result = WP_CLI::runcommand(
 			$command,
 			array(
@@ -31,6 +42,11 @@
 		if ( 0 !== $result->return_code ) {
 			$errors = array_merge( $errors, explode( "\n", $result->stderr ) );
 			return false;
+		}
+
+		// Data that couldn't be replaced only warns, sometimes quoting all of it.
+		foreach ( preg_grep( '/^Warning:/', explode( "\n", $result->stderr ) ) as $warning ) {
+			$warnings[] = mb_substr( $warning, 0, 200 );
 		}
 
 		return $result->stdout;
@@ -55,6 +71,7 @@
 			array(
 				'replacements' => $replacements,
 				'errors'       => $errors,
+				'warnings'     => array_values( array_unique( $warnings ) ),
 			)
 		)
 	);
